@@ -1,0 +1,11 @@
+# 화면 파일은 매번 서버에 새 버전이 있는지 확인 (홈 화면 앱이 예전·깨진 저장본을 계속 쓰지 않도록)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/app.js
+  Cache-Control: no-cache
+/style.css
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
