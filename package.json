@@ -1,0 +1,16 @@
+{
+  "name": "eden",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eden 테니스 클럽 경기 기록 웹앱 (Cloudflare Workers + D1)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:phone": "wrangler dev --ip 0.0.0.0",
+    "db:local": "wrangler d1 migrations apply eden-db --local",
+    "db:remote": "wrangler d1 migrations apply eden-db --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.150.0"
+  }
+}

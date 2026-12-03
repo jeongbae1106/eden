@@ -1,0 +1,634 @@
+/* EDEN — 모바일 우선 한 칼럼 레이아웃. 하드코트 파랑 + 테니스공 연두색 포인트 */
+:root {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --surface-2: #e4eaf1;
+  --ink: #142131;
+  --muted: #5b6b7d;
+  --line: #d3dce6;
+  --court: #1d5c9e;
+  --court-deep: #14467a;
+  --on-court: #ffffff;
+  --ball: #d6e43b;
+  --win: #1b8656;
+  --win-bg: #dcf1e6;
+  --loss: #bf4f35;
+  --loss-bg: #f6e1da;
+  --draw: #8a6d1f;
+  --draw-bg: #f3ead2;
+  --up: #d6332a;
+  --down: #2563c9;
+  --shadow: 0 1px 2px rgba(20, 33, 49, .06), 0 6px 18px rgba(20, 33, 49, .06);
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --r: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d151e; --surface: #16212d; --surface-2: #203040; --ink: #e5ecf4; --muted: #93a3b5; --line: #2a3a4c;
+    --court: #4b8fd6; --court-deep: #12355c; --on-court: #ffffff;
+    --win: #4dc08b; --win-bg: #123124; --loss: #e8846a; --loss-bg: #3a1f18; --draw: #d8b65a; --draw-bg: #3a3218; --up: #ff6b5e; --down: #6aa3ff;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+/* 브라우저 자체 당겨서 새로고침을 끄고, 앱의 새로고침 하나만 동작하게 함 */
+html, body { overscroll-behavior-y: contain; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 15px; line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- 상단바 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--court-deep); color: var(--on-court);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.topbar-in { max-width: 720px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 6px; }
+.topbar-in .brand { margin-right: 6px; }
+.brand { color: inherit; text-decoration: none; font-weight: 800; letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+.ball { width: 14px; height: 14px; border-radius: 50%; background: var(--ball); box-shadow: inset -3px -2px 0 rgba(0,0,0,.12); }
+.page-title { flex: 1; min-width: 0; font-size: 15px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-btn { width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; display: grid; place-content: center; gap: 5px; border-radius: 10px; }
+.menu-btn span { display: block; width: 22px; height: 2.5px; border-radius: 2px; background: var(--on-court); }
+.menu-btn:active { background: rgba(255,255,255,.12); }
+/* 상단바 오른쪽 아이콘 버튼: 홈(점수입력) · 화면 캡처(관리자·개발자만) · 이전 화면 · 다음 화면 · 햄버거 메뉴 */
+.cam-btn { width: 40px; height: 44px; border: 0; padding: 0; background: none; color: var(--on-court); display: grid; place-content: center; border-radius: 10px; cursor: pointer; }
+.cam-btn[hidden] { display: none; }
+.cam-btn:active { background: rgba(255,255,255,.12); }
+.cam-btn:disabled { opacity: .5; }
+/* 이전·다음 화면 버튼: 갈 곳이 없으면 흐리게 */
+.nav-btn { width: 32px; }
+.nav-btn:disabled { opacity: .35; cursor: default; background: none; }
+@media (max-width: 359px) { .topbar-in { gap: 2px; } .cam-btn { width: 32px; } .topbar-in .brand { margin-right: 4px; } }
+
+/* ---------- 햄버거 메뉴 ---------- */
+.menu-scrim { position: fixed; inset: 0; z-index: 30; background: rgba(8,14,22,.4); }
+.menu {
+  position: fixed; z-index: 31; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 8px;
+  width: min(240px, calc(100vw - 16px)); background: var(--surface); border-radius: var(--r);
+  box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 8px; display: flex; flex-direction: column;
+}
+.menu a, .menu button {
+  display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+  color: var(--ink); text-decoration: none; font-weight: 600; border: 0; background: none;
+}
+.menu a:hover, .menu button:hover, .menu a:active, .menu button:active { background: var(--surface-2); }
+.menu a[aria-current="page"] { color: var(--court); background: var(--surface-2); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+.menu-who { padding: 8px 14px 10px; font-size: 13px; color: var(--muted); }
+#logoutBtn { color: var(--loss); }
+
+/* ---------- 공통 ---------- */
+.view { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 16px; margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.inp {
+  width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); font-size: 16px; /* 16px 미만이면 iOS가 확대함 */
+}
+/* 날짜 칸: 아이폰 사파리는 날짜 입력칸의 높이·폭 지정을 무시하고 자체 크기로 그려서
+   옆 칸을 덮거나 높이가 달라짐 → 테두리 상자(.date-box)가 크기를 정하고, 넘치는 부분은 잘라냄 */
+.date-box {
+  display: flex; align-items: center; height: 30px; min-width: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+}
+.date-box:focus-within { border-color: var(--court); box-shadow: 0 0 0 3px color-mix(in srgb, var(--court) 20%, transparent); }
+.date-box input {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; height: 100%;
+  margin: 0; padding: 0 8px; border: 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: 15px; text-align: center; outline: none;
+}
+.date-box input::-webkit-date-and-time-value { text-align: center; margin: 0; }
+.inp:focus { border-color: var(--court); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--court) 20%, transparent); }
+.inp.bad { border-color: var(--loss); }
+
+.btn {
+  min-height: 46px; padding: 0 18px; border-radius: 10px; border: 0; font-weight: 700;
+  background: var(--court); color: var(--on-court); display: inline-flex; align-items: center; justify-content: center;
+}
+.btn.ghost { background: var(--surface-2); color: var(--ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.msg { min-height: 1.5em; font-size: 14px; font-weight: 600; color: var(--loss); margin: 0; }
+.msg.ok { color: var(--win); }
+
+/* 경기결과보고 버튼·팝업 */
+.report-btn { align-self: stretch; }
+.modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,14,22,.45); }
+.modal-card { width: 100%; max-width: 480px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); }
+/* 팝업이 떠 있는 동안: 뒤쪽 화면 고정, 팝업 안 스크롤이 뒤쪽으로 넘어가지 않게 */
+body.modal-open { position: fixed; left: 0; right: 0; overflow: hidden; }
+.modal { overscroll-behavior: contain; touch-action: none; }
+.modal-card { touch-action: auto; }
+.shot-img, .report-text { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y pinch-zoom; }
+.guest-check { margin-top: 10px; } /* 계정생성: 비번 확인 칸과 [게스트로 계정 생성] 사이 간격 */
+.shot-card { max-height: 100%; }
+.shot-img { flex: 1; min-height: 0; overflow: auto; border-radius: 10px; background: var(--surface-2); }
+.shot-img img { display: block; width: 100%; height: auto; }
+.report-text { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 12px; border-radius: 10px; background: var(--surface-2);
+  font: inherit; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; -webkit-user-select: text; user-select: text; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 40; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; max-width: calc(100vw - 32px); box-shadow: var(--shadow);
+}
+
+/* ---------- 로그인 / 회원가입 ---------- */
+.auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+.auth .card { width: 100%; max-width: 380px; padding: 28px 22px; gap: 16px; }
+.auth-logo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 6px; }
+.auth-logo .ball { width: 44px; height: 44px; box-shadow: inset -8px -6px 0 rgba(0,0,0,.1); }
+.auth-logo b { font-size: 26px; letter-spacing: .08em; }
+.auth-logo span { font-size: 13px; color: var(--muted); }
+.auth-logo img { width: 150px; height: auto; border-radius: 12px; }
+
+/* ---------- 탭 ---------- */
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); padding: 4px; border-radius: 12px; gap: 4px; }
+.tabs button { min-height: 40px; border: 0; border-radius: 9px; background: none; font-weight: 700; color: var(--muted); font-size: 14px; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ---------- 점수 입력 행 ---------- */
+.score-head, .score-row { display: grid; gap: 6px; align-items: center; }
+.singles .score-head, .singles .score-row { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr); grid-template-areas: "a1 sa sb b1 ct"; }
+.doubles .score-head, .doubles .score-row { grid-template-columns: repeat(2, minmax(0,1.4fr)) repeat(2, minmax(0,1fr)) repeat(2, minmax(0,1.4fr)) minmax(0,1.1fr); grid-template-areas: "a1 a2 sa sb b1 b2 ct"; }
+.c-ct { grid-area: ct; }
+.score-head span { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+.c-a1 { grid-area: a1; } .c-a2 { grid-area: a2; } .c-sa { grid-area: sa; } .c-sb { grid-area: sb; } .c-b1 { grid-area: b1; } .c-b2 { grid-area: b2; }
+.score-row .inp { min-height: 44px; padding: 0 8px; text-align: center; }
+.score-row select.inp { padding: 0 18px 0 4px; text-align-last: center; }
+/* 선택칸(점수·코트): 아이폰 사파리는 기본 모양의 선택칸에 높이 지정을 무시해서 이름칸보다 낮게 그림
+   → 기본 모양을 끄고 높이를 이름칸과 똑같이 지정, 화살표는 직접 그림 */
+select.inp {
+  -webkit-appearance: none; appearance: none; height: 46px;
+  padding-right: 24px; background-repeat: no-repeat; background-position: right 7px center; background-size: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6b7d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.score-row select.inp { height: 44px; background-position: right 5px center; background-size: 10px; }
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.saved { background: var(--surface-2); border-radius: 10px; padding: 4px 8px; position: relative; }
+.saved .cell.c-a1 { gap: 6px; }
+.saved .cell .chip { flex: none; }
+.saved .cell { min-height: 32px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; overflow-wrap: anywhere; font-size: 14px; }
+.saved .cell.sc { font-size: 20px; font-weight: 800; }
+.saved .cell.sc.w { color: var(--ink); } .saved .cell.sc.l { color: var(--muted); font-weight: 600; }
+.saved .cell.me { color: var(--court); }
+.chip { display: inline-flex; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+.chip.w { background: var(--win-bg); color: var(--win); }
+.chip.l { background: var(--loss-bg); color: var(--loss); }
+.chip.d { background: var(--draw-bg); color: var(--draw); }
+.chip.chip.no { min-width: 0; padding: 0 2px; justify-content: center; background: none; color: var(--muted); } /* 경기기록: 경기 번호 */
+.add-row { display: flex; flex-direction: column; gap: 10px; }
+.add-row .msg:empty { display: none; } /* 오류 문구가 없으면 입력줄과 [추가] 버튼 사이 빈 줄 없앰 */
+
+/* 좁은 화면: 우리 팀 / 상대 팀을 두 줄로 */
+@media (max-width: 520px) {
+  .score-head { display: none; }
+  .singles .score-row { grid-template-columns: minmax(0,1fr) 78px; grid-template-areas: "a1 sa" "b1 sb" "ct ct"; }
+  .doubles .score-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 78px; grid-template-areas: "a1 a2 sa" "b1 b2 sb" "ct ct ct"; }
+  /* 좁은 화면의 저장된 경기 줄: 코트는 오른쪽 끝 작은 표시로 (줄 높이 그대로) */
+  .singles .score-row.saved { grid-template-areas: "a1 sa" "b1 sb"; }
+  .doubles .score-row.saved { grid-template-areas: "a1 a2 sa" "b1 b2 sb"; }
+  .score-row.saved { padding-right: 34px; }
+  /* 저장된 줄의 점수는 한 자리라 입력칸(78px)만큼 넓을 필요가 없음 → 이름 칸을 넓힘 */
+  .singles .score-row.saved { grid-template-columns: minmax(0,1fr) 34px; }
+  .doubles .score-row.saved { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 34px; column-gap: 4px; }
+  .saved .cell { word-break: keep-all; }
+  /* 그래도 좁으면 이름을 한 글자씩 자르지 않고 승/패/무 표시를 이름 위로 */
+  .saved .cell.c-a1 { flex-wrap: wrap; row-gap: 2px; }
+  .saved .chip { padding: 1px 6px; }
+  .score-row.saved .c-ct { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); min-height: 0; grid-area: auto; }
+  .score-row { row-gap: 6px; }
+}
+
+/* 저장된 경기 줄: 폭이 충분하면(아이폰 등 대부분의 휴대폰) 한 경기를 한 줄로.
+   줄 자체의 폭을 기준으로 판단하므로(컨테이너 쿼리) 카드 안쪽 여백이 달라도 맞게 동작합니다.
+   이름이 길면 '…'로 줄여 표시합니다. 아주 좁은 화면에서는 위의 두 줄 배치를 그대로 씁니다. */
+.rows { container-type: inline-size; }
+@media (max-width: 520px) {
+  @container (min-width: 250px) {
+    .singles .score-row.saved { grid-template-columns: minmax(0,1fr) 22px 22px minmax(0,1fr) 26px; grid-template-areas: "a1 sa sb b1 ct"; }
+  }
+  @container (min-width: 290px) {
+    .doubles .score-row.saved { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) 18px 18px minmax(0,1fr) minmax(0,1fr) 22px; grid-template-areas: "a1 a2 sa sb b1 b2 ct"; column-gap: 3px; }
+    .doubles .score-row.saved .cell { font-size: 13px; }
+    .doubles .score-row.saved .cell.sc { font-size: 18px; }
+    .doubles .score-row.saved .cell.c-a1 { gap: 3px; }
+    .doubles .score-row.saved .chip { padding: 1px 4px; font-size: 11px; }
+    .doubles .score-row.saved .court { padding: 1px 4px; font-size: 11px; min-width: 20px; }
+  }
+  @container (min-width: 250px) {
+    .singles .score-row.saved { padding-right: 8px; }
+    .singles .score-row.saved .c-ct { position: static; transform: none; grid-area: ct; }
+    .singles .score-row.saved .cell.c-a1 { flex-wrap: nowrap; }
+  }
+  @container (min-width: 290px) {
+    .doubles .score-row.saved { padding: 4px 6px; }
+    .doubles .score-row.saved .c-ct { position: static; transform: none; grid-area: ct; }
+    .doubles .score-row.saved .cell.c-a1 { flex-wrap: nowrap; }
+  }
+  .saved .cell .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ---------- 통계 표 ---------- */
+.stats, .day-overview { display: flex; flex-direction: column; gap: 14px; }
+.stat-group h3 { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+.stat-table { width: 100%; border-collapse: collapse; }
+.stat-table th { font-size: 12px; color: var(--muted); font-weight: 700; text-align: right; padding: 4px 6px; }
+.stat-table th:first-child { text-align: left; }
+.stat-table td { padding: 10px 6px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.stat-table td:first-child { text-align: left; font-weight: 700; overflow-wrap: anywhere; }
+.stat-table td.w { color: var(--win); } .stat-table td.l { color: var(--loss); } .stat-table td.d { color: var(--draw); }
+.stat-table td.rate { width: 22%; }
+.stat-table tr.link { cursor: pointer; }
+.stat-table tr.link td:first-child { color: var(--court); }
+.stat-table tr.link:active { background: var(--surface-2); }
+.stat-table th:not(:first-child), .stat-table td:not(:first-child) { width: 13%; }
+.stat-table td.rate, .stat-table th:last-child { width: 22%; }
+/* 경기기록 선수 표: [랭킹][이름][승][패][무][승점][기금] — 숫자 칸은 모두 같은 글자 크기·굵기, 가운데 정렬
+   (.stat-table 공통 폭 규칙보다 우선하도록 .stat-table.day-players 로 지정, 칸 폭은 비율로 고정) */
+.stat-table.day-players { table-layout: fixed; }
+.stat-table.day-players th, .stat-table.day-players td { width: 10%; text-align: center; padding-left: 2px; padding-right: 2px; }
+.stat-table.day-players th { white-space: nowrap; }
+.stat-table.day-players .nm { width: auto; text-align: left; } /* 이름 칸이 남는 폭을 모두 사용 */
+.stat-table.day-players tr.link td.nm { font-weight: 700; color: var(--court); }
+.stat-table.day-players .rk { width: 23%; white-space: nowrap; } /* ▲▼와 계단 수가 들어갈 자리 */
+@media (max-width: 359px) { .stat-table.day-players .rk { width: 29%; } }
+.stat-table.day-players tr.link td.rk { font-weight: 600; color: var(--ink); } /* 표 첫 칸 기본 모양(파란 굵은 글씨) 대신 */
+.stat-table.day-players td.rk .rk-num > span { font-size: 10px; }
+.stat-table.day-players .pt { width: 13%; }
+/* [기금] 칸 (관리자·개발자만): 체크박스만 */
+.stat-table.day-players .fund { width: 12%; }
+.stat-table.day-players td.fund { padding-top: 0; padding-bottom: 0; cursor: default; }
+.stat-table.day-players td.fund input { width: 20px; height: 20px; margin: 0; vertical-align: middle; accent-color: var(--court); cursor: pointer; }
+.stat-table.day-players td.fund input:disabled { cursor: default; } /* 관리자·개발자가 아니면 보기만 */
+.hero-stat { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.hero-stat b { font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
+.hero-stat .w { color: var(--win); } .hero-stat .l { color: var(--loss); } .hero-stat .d { color: var(--draw); }
+.hero-stat .rate { margin-left: auto; text-align: right; }
+.hero-stat .rate b { color: var(--court); }
+.hero-stat .elo { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; } /* 내경기기록: ELO 포인트 (승·패·승률과 한 줄) */
+.hero-stat .elo b { font-size: 22px; color: var(--court); }
+/* ELO가 들어가면 한 줄에 맞도록 숫자 크기를 화면 폭에 따라 줄임 */
+.hero-stat:has(.elo) { gap: clamp(5px, 2vw, 12px); flex-wrap: nowrap; }
+.hero-stat:has(.elo) > span { white-space: nowrap; font-size: clamp(11px, 3.2vw, 15px); }
+.hero-stat:has(.elo) b { font-size: clamp(20px, 7.6vw, 36px); }
+.hero-stat:has(.elo) .elo { margin-left: auto; } /* 패와 승률 사이 남는 공간의 가운데에 ELO 배치 (양쪽 auto 여백이 같게 나뉨) */
+.hero-stat:has(.elo) .elo b, .hero-stat:has(.elo) .rate b { font-size: clamp(17px, 6.2vw, 36px); } /* ELO 숫자 = 승률 숫자 크기 */
+.hero-stat:has(.elo) .rate b { font-size: clamp(17px, 6.2vw, 36px); }
+/* 경기분석: 경기 줄 아래 기대승률·ELO 변동 (버튼을 누르면 보임) */
+/* 경기분석 칸: [왼쪽 팀 | 항목 | 오른쪽 팀] 3줄 (경기 당시 ELO / 기대승률 / 변동) */
+.elo-line { display: none; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 2px 10px; align-items: center;
+  margin: -2px 4px 4px; padding: 6px 8px; border-radius: 8px; background: var(--surface-2);
+  font-size: 12px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.show-elo .elo-line { display: grid; }
+.elo-line .ek { font-size: 11px; white-space: nowrap; }
+.elo-line .ea, .elo-line .eb { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; min-width: 0; }
+.elo-line .ep-list { flex-direction: column; align-items: center; gap: 4px; } /* 선수마다: 이름 / 전 → 후 */
+.elo-line .ep { display: flex; flex-direction: column; align-items: center; max-width: 100%; white-space: nowrap; line-height: 1.3; }
+.elo-line .ep .nm { max-width: 100%; }
+.elo-line .ev { flex-shrink: 0; }
+.elo-line .ek { line-height: 1.25; }
+.elo-line .ep .nm { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* 이름이 길면 이름만 줄이고 ELO 숫자는 항상 보이게 */
+.elo-line .ep b { flex-shrink: 0; color: var(--ink); }
+.elo-line .ep b.up { color: var(--up); } .elo-line .ep b.down { color: var(--down); }
+.elo-line b { color: var(--ink); font-weight: 700; }
+.elo-line b.up { color: var(--up); } .elo-line b.down { color: var(--down); }
+.analysis-btn { display: flex; width: 100%; margin-top: 10px; }
+.bar { height: 8px; border-radius: 99px; background: var(--loss-bg); overflow: hidden; }
+.bar { display: flex; }
+.bar i { display: block; height: 100%; }
+.bar i.w { background: var(--win); }
+.bar i.d { background: var(--draw); }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+
+/* ---------- 기간 입력 ---------- */
+.range { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 6px; align-items: center; width: 100%; }
+.range > span { color: var(--muted); font-weight: 700; text-align: center; padding: 0 2px; }
+.range .date-box input { padding: 0 4px; font-size: 14px; }
+.range span { color: var(--muted); }
+
+/* ---------- 회원 목록 ---------- */
+.member-list { list-style: none; margin: 0; padding: 0; }
+.member-list a {
+  display: flex; align-items: center; gap: 10px; padding: 14px 4px; border-top: 1px solid var(--line);
+  color: var(--ink); text-decoration: none;
+}
+.member-list li:first-child a { border-top: 0; }
+/* 일반 회원 / 게스트 구분선 */
+.member-list li.sep { display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; color: var(--muted); font-size: 12px; font-weight: 800; }
+.member-list li.sep::before, .member-list li.sep::after { content: ""; flex: 1; border-top: 2px solid var(--line); }
+.member-list li.sep + li a { border-top: 0; }
+.member-list .nm { flex: 0 1 auto; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.member-list .dt { margin-left: auto; } /* 등급 표시는 이름 바로 뒤, 가입일은 오른쪽 끝 */
+.member-list .dt { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.member-list .me-tag { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--ball); color: #1e2a08; }
+.member-list .go { color: var(--muted); }
+/* 꾹 누르기: 휴대폰 기본 길게누르기 메뉴(링크 미리보기·글자 선택) 끄기 */
+.member-list a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.member-list a.holding { background: var(--surface-2); border-radius: 8px; }
+.admin-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--court-deep); color: #fff; border: 1px solid var(--court-deep); vertical-align: 1px; }
+.hold-menu {
+  position: fixed; z-index: 50; min-width: 168px; padding: 6px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  -webkit-user-select: none; user-select: none; animation: hold-pop .12s ease-out;
+}
+.hold-menu .hold-title { padding: 4px 10px 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.hold-menu button {
+  display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: none; color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+}
+.hold-menu button:hover, .hold-menu button.on { background: var(--court); color: #fff; }
+.hold-menu button.danger { color: var(--loss); }
+.hold-menu button.danger:hover, .hold-menu button.danger.on { background: var(--loss); color: #fff; }
+@keyframes hold-pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.count { font-size: 13px; color: var(--muted); font-weight: 600; }
+.head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+/* ---------- 이름 자동완성 목록 ---------- */
+.ac { position: relative; min-width: 0; }
+.ac-list {
+  position: absolute; z-index: 15; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; max-width: 220px;
+  margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-height: 280px; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; /* 목록만 스크롤 (화면은 그대로) */
+}
+.ac-list.up { top: auto; bottom: calc(100% + 4px); } /* 아래 공간이 좁으면 입력칸 위로 펼침 */
+.c-b1 .ac-list, .c-b2 .ac-list { left: auto; right: 0; }
+.ac-list li { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+.ac-list li:hover, .ac-list li.on { background: var(--surface-2); color: var(--court); }
+@media (max-width: 520px) {
+  .c-b1 .ac-list, .c-b2 .ac-list { left: 0; right: auto; }
+}
+
+/* 오늘 경기 기록: 내 이름 (누르면 경기기록으로 이동) */
+.self-link { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0; color: var(--court); cursor: pointer; }
+.self-link:active { opacity: .7; }
+
+/* 오늘 경기 기록: 전체 선수 표 */
+.stat-table tr.mine td { background: color-mix(in srgb, var(--ball) 18%, transparent); }
+.stat-table .me-tag { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--ball); color: #1e2a08; vertical-align: 1px; }
+
+/* 저장된 경기 줄과 입력 줄 사이 간격 = 저장된 경기 줄끼리의 간격(8px) */
+#savedRows:not(:empty) { margin-bottom: 8px; }
+
+/* 경기기록 '오늘' 탭의 날짜 선택 */
+.day-nav { display: flex; align-items: stretch; gap: 6px; max-width: 280px; height: 30px; }
+.day-nav .date-box { flex: 1; }
+.day-step {
+  flex: none; width: 36px; height: 30px; min-height: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--court); font-size: 20px; font-weight: 700; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 0 2px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.day-step:active:not(:disabled) { background: var(--surface-2); }
+.day-step:disabled { color: var(--line); cursor: default; }
+/* 좌우로 밀어 날짜를 넘길 때 살짝 밀려 들어오는 효과 */
+.card.swipe-prev { animation: swipe-in-left .22s ease-out; }
+.card.swipe-next { animation: swipe-in-right .22s ease-out; }
+@keyframes swipe-in-left { from { transform: translateX(-24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes swipe-in-right { from { transform: translateX(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .card.swipe-prev, .card.swipe-next { animation: none; } }
+
+/* 경기기록: 선수 기록 화면에서 날짜별 전체 기록으로 돌아가기 */
+.back-link { font-size: 13px; font-weight: 700; color: var(--court); text-decoration: none; align-self: flex-start; }
+.back-link:active { opacity: .7; }
+
+/* 경기기록 첫 화면: 날짜별 경기 목록 */
+.day-matches { display: flex; flex-direction: column; gap: 6px; }
+.day-matches + .day-matches { margin-top: 10px; }
+.group-title { margin: 0; font-size: 12px; font-weight: 800; color: var(--muted); }
+
+/* ---------- 랭킹 ---------- */
+.rank-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tbl-wrap { overflow-x: auto; }
+/* 랭킹 표: 한 명당 한 줄. 숫자 칸은 내용만큼만, 남는 폭은 모두 이름 칸으로.
+   이름이 그래도 길면 줄바꿈 대신 '…'로 줄임 (max-width:0 + width:100% 조합) */
+/* 칸 폭·정렬은 [경기기록] 선수 표와 같게: 랭킹 23% · 승/패 10% · 승점 13% (승률 15%), 숫자는 가운데 정렬 */
+.rank-table { table-layout: fixed; }
+.rank-table th, .rank-table td { padding-left: 2px; padding-right: 2px; white-space: nowrap; text-align: center; }
+.rank-table th.rk { width: 23%; text-align: center; }
+.rank-table th.w, .rank-table th.l { width: 10%; }
+.rank-table th.rate { width: 16%; }
+.rank-table th.pt { width: 13%; }
+.rank-table td.rk { text-align: center; font-size: 15px; font-weight: 800; } /* ▲▼는 숫자 왼쪽 빈 자리에 */
+.rank-table td.rk .rk-num > span { font-size: 11px; }
+.rank-table tr.link td.rk { color: var(--ink); } /* 표 첫 칸 기본색(파랑) 대신 검정 */
+.rank-table tr.link.no-games td.rk { color: var(--muted); }
+.rank-table th.nm, .rank-table td.nm { text-align: left; font-weight: 700; }
+.rank-table th.nm { width: auto; }
+.rank-table .nm-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.rank-table .nm-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rank-table .me-tag { flex: none; }
+.rank-table td.rate { font-size: 13px; }
+@media (max-width: 359px) { .rank-table th.rk { width: 29%; } .rank-table th.rate { width: 19%; } .rank-table td.rate { font-size: 11.5px; letter-spacing: -.02em; } }
+.rank-table td.pt { font-weight: 800; color: var(--court); }
+.rank-table tr.no-games td { color: var(--muted); }
+/* 랭킹 아래 설명: 위에 한 줄 띄우고 '* ' 목록 */
+.rank-notes { list-style: none; margin: 1.2em 0 0; padding: 0; line-height: 1.6; }
+.rank-notes li { padding-left: 1.1em; text-indent: -1.1em; }
+.rank-notes li::before { content: "* "; }
+.score-notes { margin: 0 4px; } /* 점수입력 하단 안내: 카드 아래에 바로 */
+.rank-table tr.link td.nm { color: var(--court); } /* 이름을 누르면 그 선수 경기기록으로 */
+.rank-table tr.no-games td.nm { color: var(--muted); }
+.rk-up { color: var(--up); } .rk-down { color: var(--down); } .rk-same { color: var(--muted); }
+.rk-up small, .rk-down small { font-size: 10px; margin-left: 1px; }
+/* 랭킹 숫자: 숫자만 기준으로 가운데 정렬하고, ▲▼는 숫자 바로 왼쪽에 겹쳐 놓음 (정렬에 영향 없음) */
+.rk-num { position: relative; display: inline-block; }
+.rk-num > span { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 8px; white-space: nowrap; line-height: 1; } /* 계단 수와 랭킹 숫자 사이 띄움 */
+
+/* ---------- 게스트 ---------- */
+.check { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; flex-wrap: wrap; }
+.check input { width: 20px; height: 20px; accent-color: var(--court); margin: 0; }
+.check .small { font-weight: 500; }
+.guest-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); vertical-align: 1px; }
+
+/* ---------- 코트 표시 ---------- */
+.court { display: inline-block; min-width: 22px; text-align: center; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+/* 코트 장소별 색 */
+.court.gangil { background: color-mix(in srgb, #2f6fb8 16%, transparent); color: #2f6fb8; }
+.court.haevichi { background: color-mix(in srgb, #2f8a4a 16%, transparent); color: #2f8a4a; }
+.court.seotekle { background: color-mix(in srgb, #c0602b 18%, transparent); color: #b0541f; }
+.court.gwangnaru { background: color-mix(in srgb, #7a4fb8 16%, transparent); color: #6b43a8; }
+.court.etc { background: color-mix(in srgb, #6b7785 16%, transparent); color: #5b6673; }
+@media (prefers-color-scheme: dark) {
+  .court.gangil { color: #7fb2ef; } .court.haevichi { color: #6fcf8d; } .court.seotekle { color: #f0a070; } .court.gwangnaru { color: #b89af0; } .court.etc { color: #a9b4c0; }
+}
+
+/* ---------- 경기기록: 파트너/상대방/코트별/기온별 섹션 구분 ---------- */
+.stat-section {
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 6px;
+  background: color-mix(in srgb, var(--surface-2) 35%, var(--surface));
+}
+.stat-section h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 6px;
+  font-size: 14px; font-weight: 800; letter-spacing: 0; color: var(--ink);
+}
+.stat-section h3::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--court); }
+.stat-section .sec-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+.stat-section .stat-table th { background: transparent; }
+.stat-section .empty { padding: 4px 0 8px; }
+
+/* ---------- 당겨서 새로고침 ---------- */
+.ptr {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 60px); left: 50%; z-index: 25;
+  transform: translate(-50%, -50px); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px;
+  background: var(--surface); box-shadow: var(--shadow); font-size: 13px; font-weight: 700; color: var(--muted);
+}
+.ptr.ptr-back { transition: transform .25s ease, opacity .25s ease; }
+.ptr-ball { width: 18px; height: 18px; border-radius: 50%; background: var(--ball); box-shadow: inset -4px -3px 0 rgba(0,0,0,.12); }
+.ptr.ptr-loading .ptr-ball { animation: ptr-spin .6s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ptr.ptr-loading .ptr-ball { animation: none; } }
+
+/* 회원 경기기록 '오늘' 탭의 경기 점수 리스트 */
+.stat-section.day-list { padding-bottom: 12px; }
+.stat-section.day-list .group-title { margin-top: 2px; }
+
+/* ---------- 대진표생성 ---------- */
+.bn .tabs button[aria-selected="true"] { background: var(--court); color: #fff; }
+.bn-summary { display: flex; flex-direction: column; gap: 4px; }
+.bn-sum { font-size: 13px; line-height: 1.4; }
+.bn-sum b { color: var(--court); margin-right: 2px; }
+.bn-names { display: block; color: var(--ink); overflow-wrap: anywhere; }
+.bn-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; } /* 목록 안 스크롤 없이 전부 펼침 (페이지 스크롤로 봄) */
+.bn-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-top: 1px solid var(--line); }
+.bn-list li:first-child { border-top: 0; }
+.bn-list li.picked { background: color-mix(in srgb, var(--court) 7%, transparent); }
+.bn-list li.empty { color: var(--muted); font-size: 14px; padding: 12px; }
+.bn-list .nm { flex: 1; min-width: 0; font-weight: 700; display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.bn-groups { display: flex; gap: 4px; flex: none; }
+.bn-groups button {
+  width: 38px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--muted); font-weight: 800; font-size: 14px; cursor: pointer;
+}
+.bn-groups button[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: #fff; }
+
+/* ---------- 대진표 ---------- */
+.bk-meta { margin: -4px 0 0; }
+.bk-groups { display: flex; flex-direction: column; gap: 14px; }
+.bk-players { margin: 0 0 8px; overflow-wrap: anywhere; }
+.bk-game { -webkit-tap-highlight-color: transparent; }
+.bk-game.editable { cursor: pointer; } /* 출전 선수·관리자만 눌러서 입력 */
+.bk-game.todo { background: transparent; border: 1px solid var(--line); } /* 미진행: 바탕색 없음 */
+.bk-game.done { background: var(--surface-2); border: 1px solid transparent; } /* 완료: 경기기록과 같은 바탕 */
+.score-row.editing { outline: 2px solid var(--court); outline-offset: 1px; }
+.score-row.saved.editable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.btn.danger { background: var(--loss); color: #fff; }
+.bk-game .cell.sc:empty::after { content: ""; display: block; width: 14px; border-bottom: 2px solid var(--line); margin-top: 12px; } /* 빈 점수칸 표시 */
+.bk-editor { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.bk-ed-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bk-ed-row .inp { width: auto; min-height: 40px; }
+.bk-ed-row select.inp { min-width: 72px; height: 40px; padding: 0 22px 0 8px; }
+.bk-ed-score { justify-content: center; }
+.bk-ed-score select.inp { flex: 1; min-width: 0; max-width: 120px; }
+.bk-ed-score #bkCt { margin-left: 6px; }
+.bk-ed-row .btn { min-height: 40px; padding: 0 14px; flex: 1; }
+.bk-standings { margin-top: 22px; } /* 경기 목록과 그룹 성적 사이 간격 */
+.bk-standings th:first-child, .bk-standings td.rk { width: 1%; text-align: center; white-space: nowrap; padding-right: 10px; }
+.bk-standings td.rk { font-size: 15px; font-weight: 800; }
+.bk-standings th:nth-child(2), .bk-standings td.nm { text-align: left; font-weight: 700; overflow-wrap: anywhere; width: auto; }
+.bk-standings td.pt { font-weight: 800; color: var(--court); }
+.bk-standings tr.no-games td { color: var(--muted); }
+/* 점수입력 수정 창: 입력줄과 같은 배치. 이름을 고칠 수 없는 경우(관리자 외)는 흐리게 */
+.bk-editor.bk-ed-plain { padding: 0 0 12px; border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; background: none; gap: 10px; } /* 아래 [추가] 입력줄과 구분선 */
+.bk-ed-plain .bk-ed-row .btn { min-height: 46px; }
+.bk-ed-grid .inp.ro { background: var(--surface-2); color: var(--muted); pointer-events: none; }
+.bk-editor .msg:empty { display: none; } /* 오류 문구가 없으면 빈 줄 없애기 */
+
+/* ---------- 대진표생성 2단계 ---------- */
+.bn-check { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--muted); } /* '그룹' 등 다른 항목 이름과 같은 글자 */
+.bn-step2 .bn-check { margin-bottom: 8px; } /* 남여 구분과 아래 회원 목록 사이 간격 */
+.bn-step2 { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.bn-list li.here { background: color-mix(in srgb, var(--court) 10%, transparent); }
+.bn-ctl { display: flex; align-items: center; gap: 8px; flex: none; }
+.bn-list.gender .bn-groups button { width: 32px; }
+/* 남/여: 그룹 버튼(사각·파랑)과 구분되도록 둥근 알약 모양, 남=하늘색, 여=분홍 */
+.bn-sex { display: flex; gap: 3px; padding-left: 8px; border-left: 1px solid var(--line); }
+.bn-sex button {
+  width: 30px; height: 30px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.bn-sex button.m[aria-pressed="true"] { background: #2b8fd6; border-color: #2b8fd6; color: #fff; }
+.bn-sex button.f[aria-pressed="true"] { background: #e0588c; border-color: #e0588c; color: #fff; }
+/* 시드: S (켜면 그룹 버튼과 같은 남색) */
+.bn-seed {
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--muted); font-size: 14px; font-weight: 800; cursor: pointer; margin-left: 2px;
+}
+.bn-seed[aria-pressed="true"] { background: var(--court-deep); border-color: var(--court-deep); color: #fff; } /* 그룹 버튼 선택색과 같음 */
+/* 대진표: 참가자 번호 */
+.bk-code { display: inline-block; min-width: 18px; padding: 0 4px; margin-right: 3px; border-radius: 5px; background: var(--surface-2); color: var(--ink); font-size: 12px; text-align: center; }
+.bk-code.m { background: color-mix(in srgb, #2b8fd6 20%, transparent); }
+.bk-code.f { background: color-mix(in srgb, #e0588c 20%, transparent); }
+
+/* ---------- 대진표생성: 줄마다 컨트롤 구분 ----------
+   그룹 = 남색 네모(글자+'그룹'), 팀 = R/B(빨강/파랑) 네모, 남녀 = 동그라미(하늘/분홍), 시드 = 남색 네모. 묶음 사이에는 세로선 */
+.bn-ctl > * + * { padding-left: 8px; border-left: 1px solid var(--line); }
+.bn-ctl > span { display: flex; align-items: center; }
+.bn-ctl .bn-seed { margin-left: 0; }
+.bn-grp {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  width: 40px; height: 34px; border: 1.5px solid var(--court-deep); border-radius: 6px; background: var(--surface);
+  color: var(--court-deep); font-weight: 800; font-size: 14px; cursor: pointer;
+}
+.bn-grp small { font-size: 9px; font-weight: 700; margin-top: 1px; }
+.bn-grp[aria-pressed="true"] { background: var(--court-deep); color: #fff; }
+.bn-team { display: flex; gap: 3px; }
+/* 팀 버튼: 그룹 버튼과 같은 크기·모양·글자 (글자+'팀' 두 줄), 색만 빨강/파랑 */
+.bn-team button {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  width: 40px; height: 34px; border-radius: 6px; border: 1.5px solid currentColor; background: var(--surface);
+  font-weight: 800; font-size: 14px; cursor: pointer; padding: 0;
+}
+.bn-team button small { font-size: 9px; font-weight: 700; margin-top: 1px; }
+.bn-team button.r { color: #d64545; } .bn-team button.b { color: #2f6fd6; }
+.bn-team button.r[aria-pressed="true"] { background: #d64545; color: #fff; border-color: #d64545; }
+.bn-team button.b[aria-pressed="true"] { background: #2f6fd6; color: #fff; border-color: #2f6fd6; }
+.bn-list li.other { opacity: .55; }
+.bn-other { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 8px; border: 1px dashed var(--line); border-radius: 6px; }
+
+/* ---------- 대진표생성: 팀전 ---------- */
+.bn-sum b.t-r { color: #d64545; } .bn-sum b.t-b { color: #2f6fd6; }
+.bn-list li.team-r { background: color-mix(in srgb, #d64545 7%, transparent); }
+.bn-list li.team-b { background: color-mix(in srgb, #2f6fd6 7%, transparent); }
+/* 팀 안 순번(실력순) 드롭다운: 팀 버튼과 같은 높이, 팀 색 테두리 */
+.bn-num {
+  -webkit-appearance: none; appearance: none; width: 50px; height: 34px; padding: 0 16px 0 8px;
+  border: 1.5px solid var(--line); border-radius: 6px; background-color: var(--surface); color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 800; text-align: center; cursor: pointer;
+  background-repeat: no-repeat; background-position: right 5px center; background-size: 9px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6b7d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.bn-num.r { border-color: #d64545; color: #d64545; }
+.bn-num.b { border-color: #2f6fd6; color: #2f6fd6; }
+.bn-num:disabled { opacity: .35; cursor: default; background-image: none; padding: 0; }
+/* 대진표: 팀전 */
+.bk-code.r { background: color-mix(in srgb, #d64545 18%, transparent); color: #b33a3a; }
+.bk-code.b { background: color-mix(in srgb, #2f6fd6 18%, transparent); color: #2559b0; }
+.bk-team-line { display: block; margin-bottom: 2px; }
+.bk-team-line b.t-r, .bk-score .t-r { color: #d64545; } .bk-team-line b.t-b, .bk-score .t-b { color: #2f6fd6; }
+.bk-score { margin: 0 0 8px; font-size: 16px; }
+.nowrap { white-space: nowrap; }
+.bk-standings td.nm { white-space: nowrap; }
+.bk-jk { display: inline-block; padding: 0 5px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .5px; } /* 조커 */
+.bn-hint { margin: 0 0 -4px; font-size: 13px; color: var(--muted); line-height: 1.5; } /* 팀전: 실력순 번호 안내 */
